@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stashly - Universal Bookmark Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1f2937;
+            --gray: #6b7280;
+            --light-gray: #f3f4f6;
+            --border: #e5e7eb;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--dark);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        header {
+            background: var(--white);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px 0;
+            margin-bottom: 30px;
+            border-radius: 12px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 30px;
+        }
+
+        .logo {
+            font-size: 28px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Main Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 20px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            height: fit-content;
+        }
+
+        .sidebar-section {
+            margin-bottom: 30px;
+        }
+
+        .sidebar-section h3 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray);
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item {
+            padding: 12px 15px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--dark);
+        }
+
+        .nav-item:hover {
+            background: var(--light-gray);
+        }
+
+        .nav-item.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .collection-item {
+            padding: 10px 15px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .collection-item:hover {
+            background: var(--light-gray);
+        }
+
+        .badge {
+            background: var(--light-gray);
+            color: var(--gray);
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border);
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 13px;
+        }
+
+        .btn-full {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Main Content */
+        .main-content {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            min-height: 600px;
+        }
+
+        /* Search Bar */
+        .search-section {
+            margin-bottom: 30px;
+        }
+
+        .search-bar {
+            position: relative;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 15px 50px 15px 20px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            right: 130px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray);
+        }
+
+        /* Bookmarks Grid */
+        .bookmarks-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .bookmarks-header h2 {
+            font-size: 24px;
+            color: var(--dark);
+        }
+
+        .view-options {
+            display: flex;
+            gap: 10px;
+        }
+
+        .view-btn {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .view-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .bookmarks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .bookmark-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            transition: all 0.2s;
+            background: white;
+            cursor: pointer;
+        }
+
+        .bookmark-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .bookmark-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .favicon {
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            background: var(--light-gray);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .bookmark-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .bookmark-title {
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--dark);
+            margin-bottom: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .bookmark-url {
+            font-size: 13px;
+            color: var(--gray);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .bookmark-description {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 12px;
+            line-height: 1.5;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .bookmark-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        .bookmark-tags {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .tag {
+            background: var(--light-gray);
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            color: var(--dark);
+        }
+
+        .bookmark-source {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            color: var(--gray);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            font-size: 24px;
+            color: var(--dark);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: var(--gray);
+            line-height: 1;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .file-upload {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary);
+            background: var(--light-gray);
+        }
+
+        .file-upload input {
+            display: none;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        /* Integration Cards */
+        .integration-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .integration-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .integration-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 15px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+        }
+
+        .integration-card h3 {
+            margin-bottom: 8px;
+            color: var(--dark);
+        }
+
+        .integration-card p {
+            font-size: 14px;
+            color: var(--gray);
+            margin-bottom: 15px;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .status-connected {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+        }
+
+        .status-available {
+            background: rgba(99, 102, 241, 0.1);
+            color: var(--primary);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-state-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 24px;
+            color: var(--dark);
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: var(--gray);
+            margin-bottom: 20px;
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .filter-chip:hover {
+            background: var(--light-gray);
+        }
+
+        .filter-chip.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        /* Notifications */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 16px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            display: none;
+            align-items: center;
+            gap: 12px;
+            z-index: 2000;
+            min-width: 300px;
+        }
+
+        .notification.show {
+            display: flex;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.success {
+            border-left: 4px solid var(--success);
+        }
+
+        .notification.error {
+            border-left: 4px solid var(--danger);
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .bookmarks-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <div class="logo">🔖 Stashly</div>
+                <div class="user-info">
+                    <button class="btn btn-primary" onclick="openModal('addBookmark')">
+                        ➕ Add Bookmark
+                    </button>
+                    <div class="user-avatar">JD</div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-layout">
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3>Navigation</h3>
+                    <div class="nav-item active" onclick="showView('dashboard')">
+                        <span>📊 Dashboard</span>
+                        <span class="badge">128</span>
+                    </div>
+                    <div class="nav-item" onclick="showView('integrations')">
+                        <span>🔌 Integrations</span>
+                    </div>
+                    <div class="nav-item" onclick="openModal('import')">
+                        <span>📥 Import</span>
+                    </div>
+                </div>
+
+                <div class="sidebar-section">
+                    <h3>Collections</h3>
+                    <div class="collection-item" onclick="filterByCollection('work')">
+                        <span>💼 Work</span>
+                        <span class="badge">42</span>
+                    </div>
+                    <div class="collection-item" onclick="filterByCollection('learning')">
+                        <span>📚 Learning</span>
+                        <span class="badge">35</span>
+                    </div>
+                    <div class="collection-item" onclick="filterByCollection('tools')">
+                        <span>🛠️ Tools</span>
+                        <span class="badge">28</span>
+                    </div>
+                    <div class="collection-item" onclick="filterByCollection('inspiration')">
+                        <span>💡 Inspiration</span>
+                        <span class="badge">23</span>
+                    </div>
+                    <button class="btn btn-secondary btn-small btn-full" style="margin-top: 10px;" onclick="openModal('newCollection')">+ New Collection</button>
+                </div>
+            </aside>
+
+            <main class="main-content">
+                <div id="dashboardView">
+                    <div class="search-section">
+                        <div class="search-bar">
+                            <input type="text" class="search-input" placeholder="Search bookmarks by title, URL, tags..." id="searchInput" oninput="searchBookmarks()">
+                            <span class="search-icon">🔍</span>
+                            <button class="btn btn-secondary" onclick="toggleFilters()">Filters</button>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">128</div>
+                            <div class="stat-label">Total Bookmarks</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">
+                            <div class="stat-value">4</div>
+                            <div class="stat-label">Collections</div>
+                        </div>
+                        <div class="stat-card" style="background: linear-gradient(135deg, #10b981, #059669);">
+                            <div class="stat-value">3</div>
+                            <div class="stat-label">Connected Sources</div>
+                        </div>
+                    </div>
+
+                    <div class="filters" id="filtersSection" style="display: none;">
+                        <div class="filter-chip active" onclick="filterBySource('all')">All</div>
+                        <div class="filter-chip" onclick="filterBySource('chrome')">Chrome</div>
+                        <div class="filter-chip" onclick="filterBySource('linkedin')">LinkedIn</div>
+                        <div class="filter-chip" onclick="filterBySource('instagram')">Instagram</div>
+                        <div class="filter-chip" onclick="filterBySource('youtube')">YouTube</div>
+                        <div class="filter-chip" onclick="filterBySource('reddit')">Reddit</div>
+                    </div>
+
+                    <div class="bookmarks-header">
+                        <h2>Your Bookmarks</h2>
+                        <div class="view-options">
+                            <button class="view-btn active">Grid</button>
+                            <button class="view-btn">List</button>
+                        </div>
+                    </div>
+
+                    <div class="bookmarks-grid" id="bookmarksGrid">
+                        <!-- Bookmarks will be rendered here -->
+                    </div>
+                </div>
+
+                <div id="integrationsView" style="display: none;">
+                    <div class="bookmarks-header">
+                        <h2>Integrations</h2>
+                    </div>
+
+                    <div class="integration-grid">
+                        <div class="integration-card">
+                            <div class="integration-icon">🌐</div>
+                            <h3>Chrome Extension</h3>
+                            <p>Capture bookmarks from any webpage</p>
+                            <span class="status-badge status-connected">Connected</span>
+                            <button class="btn btn-primary btn-small btn-full">Manage</button>
+                        </div>
+
+                        <div class="integration-card">
+                            <div class="integration-icon" style="background: linear-gradient(135deg, #0077b5, #00a0dc);">💼</div>
+                            <h3>LinkedIn</h3>
+                            <p>Sync saved posts automatically</p>
+                            <span class="status-badge status-connected">Connected</span>
+                            <button class="btn btn-primary btn-small btn-full">Manage</button>
+                        </div>
+
+                        <div class="integration-card">
+                            <div class="integration-icon" style="background: linear-gradient(135deg, #E1306C, #C13584);">📷</div>
+                            <h3>Instagram</h3>
+                            <p>Sync saved posts and collections</p>
+                            <span class="status-badge status-connected">Connected</span>
+                            <button class="btn btn-primary btn-small btn-full">Manage</button>
+                        </div>
+
+                        <div class="integration-card">
+                            <div class="integration-icon" style="background: linear-gradient(135deg, #FF0000, #CC0000);">📺</div>
+                            <h3>YouTube</h3>
+                            <p>Sync Watch Later playlist</p>
+                            <span class="status-badge status-available">Available</span>
+                            <button class="btn btn-secondary btn-small btn-full" onclick="connectIntegration('YouTube')">Connect</button>
+                        </div>
+
+                        <div class="integration-card">
+                            <div class="integration-icon" style="background: linear-gradient(135deg, #FF4500, #FF5700);">🤖</div>
+                            <h3>Reddit</h3>
+                            <p>Sync saved posts and comments</p>
+                            <span class="status-badge status-available">Available</span>
+                            <button class="btn btn-secondary btn-small btn-full" onclick="connectIntegration('Reddit')">Connect</button>
+                        </div>
+
+                        <div class="integration-card">
+                            <div class="integration-icon" style="background: linear-gradient(135deg, #000000, #2d2d2d);">📝</div>
+                            <h3>Notion</h3>
+                            <p>Sync saved links from Notion</p>
+                            <span class="status-badge status-available">Available</span>
+                            <button class="btn btn-secondary btn-small btn-full" onclick="connectIntegration('Notion')">Connect</button>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Add Bookmark Modal -->
+    <div class="modal" id="addBookmarkModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add Bookmark</h2>
+                <button class="close-btn" onclick="closeModal('addBookmark')">&times;</button>
+            </div>
+            <form onsubmit="addBookmark(event)">
+                <div class="form-group">
+                    <label>URL *</label>
+                    <input type="url" id="bookmarkUrl" placeholder="https://example.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Title</label>
+                    <input type="text" id="bookmarkTitle" placeholder="Bookmark title">
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="bookmarkDescription" placeholder="Add a description..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Tags (comma separated)</label>
+                    <input type="text" id="bookmarkTags" placeholder="design, tools, inspiration">
+                </div>
+                <div class="form-group">
+                    <label>Collection</label>
+                    <select id="bookmarkCollection">
+                        <option value="">Select collection</option>
+                        <option value="work">Work</option>
+                        <option value="learning">Learning</option>
+                        <option value="tools">Tools</option>
+                        <option value="inspiration">Inspiration</option>
+                    </select>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('addBookmark')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Bookmark</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Import Modal -->
+    <div class="modal" id="importModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Import Bookmarks</h2>
+                <button class="close-btn" onclick="closeModal('import')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Import from Browser</label>
+                <div class="file-upload" onclick="document.getElementById('browserFile').click()">
+                    <input type="file" id="browserFile" accept=".html" onchange="importBrowserBookmarks(event)">
+                    <div style="font-size: 48px; margin-bottom: 10px;">📁</div>
+                    <p>Click to upload Chrome or Edge bookmarks HTML file</p>
+                    <p style="font-size: 12px; color: var(--gray); margin-top: 5px;">Supports Chrome and Edge export formats</p>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Import from CSV</label>
+                <div class="file-upload" onclick="document.getElementById('csvFile').click()">
+                    <input type="file" id="csvFile" accept=".csv" onchange="importCSV(event)">
+                    <div style="font-size: 48px; margin-bottom: 10px;">📊</div>
+                    <p>Click to upload CSV file</p>
+                    <p style="font-size: 12px; color: var(--gray); margin-top: 5px;">Format: URL, Title, Tags</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Collection Modal -->
+    <div class="modal" id="newCollectionModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>New Collection</h2>
+                <button class="close-btn" onclick="closeModal('newCollection')">&times;</button>
+            </div>
+            <form onsubmit="createCollection(event)">
+                <div class="form-group">
+                    <label>Collection Name *</label>
+                    <input type="text" id="collectionName" placeholder="My Collection" required>
+                </div>
+                <div class="form-group">
+                    <label>Icon</label>
+                    <input type="text" id="collectionIcon" placeholder="🎨" maxlength="2">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('newCollection')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Create Collection</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <span id="notificationMessage"></span>
+    </div>
+
+    <script>
+        // Sample Data
+        let bookmarks = [
+            {
+                id: 1,
+                title: "Figma - The collaborative interface design tool",
+                url: "https://figma.com",
+                description: "A powerful design tool for creating user interfaces, prototypes, and design systems.",
+                favicon: "🎨",
+                source: "chrome",
+                platform: "Chrome",
+                tags: ["design", "tools", "ui/ux"],
+                collection: "tools",
+                created_at: "2024-02-20"
+            },
+            {
+                id: 2,
+                title: "How to Build Better Products - LinkedIn Article",
+                url: "https://linkedin.com/article/build-better-products",
+                description: "A comprehensive guide on product development strategies and best practices.",
+                favicon: "💼",
+                source: "linkedin",
+                platform: "LinkedIn",
+                tags: ["product", "learning"],
+                collection: "learning",
+                created_at: "2024-02-19"
+            },
+            {
+                id: 3,
+                title: "Beautiful Typography Examples - Instagram",
+                url: "https://instagram.com/p/typography-examples",
+                description: "Collection of stunning typography designs and examples.",
+                favicon: "📷",
+                source: "instagram",
+                platform: "Instagram",
+                tags: ["design", "inspiration"],
+                collection: "inspiration",
+                created_at: "2024-02-18"
+            },
+            {
+                id: 4,
+                title: "VS Code Tips and Tricks",
+                url: "https://code.visualstudio.com/tips",
+                description: "Productivity tips for Visual Studio Code developers.",
+                favicon: "💻",
+                source: "chrome",
+                platform: "Chrome",
+                tags: ["development", "tools"],
+                collection: "tools",
+                created_at: "2024-02-17"
+            },
+            {
+                id: 5,
+                title: "The Future of AI - TED Talk",
+                url: "https://youtube.com/watch?v=ai-future",
+                description: "An inspiring talk about artificial intelligence and its impact on society.",
+                favicon: "📺",
+                source: "youtube",
+                platform: "YouTube",
+                tags: ["ai", "learning", "inspiration"],
+                collection: "learning",
+                created_at: "2024-02-16"
+            },
+            {
+                id: 6,
+                title: "Best React Practices 2024",
+                url: "https://reddit.com/r/reactjs/best-practices",
+                description: "Community discussion on React best practices and patterns.",
+                favicon: "🤖",
+                source: "reddit",
+                platform: "Reddit",
+                tags: ["react", "development", "learning"],
+                collection: "learning",
+                created_at: "2024-02-15"
+            }
+        ];
+
+        let currentFilter = 'all';
+        let currentCollection = null;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderBookmarks();
+        });
+
+        // Render Bookmarks
+        function renderBookmarks(filteredBookmarks = null) {
+            const grid = document.getElementById('bookmarksGrid');
+            const bookmarksToRender = filteredBookmarks || bookmarks;
+
+            if (bookmarksToRender.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-state-icon">🔖</div>
+                        <h3>No bookmarks found</h3>
+                        <p>Start by adding your first bookmark or importing from your browser</p>
+                        <button class="btn btn-primary" onclick="openModal('addBookmark')">Add First Bookmark</button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = bookmarksToRender.map(bookmark => `
+                <div class="bookmark-card" onclick="openBookmark('${bookmark.url}')">
+                    <div class="bookmark-header">
+                        <div class="favicon">${bookmark.favicon}</div>
+                        <div class="bookmark-info">
+                            <div class="bookmark-title">${bookmark.title}</div>
+                            <div class="bookmark-url">${bookmark.url}</div>
+                        </div>
+                    </div>
+                    <div class="bookmark-description">${bookmark.description}</div>
+                    <div class="bookmark-tags">
+                        ${bookmark.tags.map(tag => `<span class="tag">${tag}</span>`).join('')}
+                    </div>
+                    <div class="bookmark-meta">
+                        <div class="bookmark-source">
+                            <span>${bookmark.platform}</span>
+                        </div>
+                        <span>${bookmark.created_at}</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Search Bookmarks
+        function searchBookmarks() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            if (searchTerm === '') {
+                renderBookmarks();
+                return;
+            }
+
+            const filtered = bookmarks.filter(bookmark => 
+                bookmark.title.toLowerCase().includes(searchTerm) ||
+                bookmark.url.toLowerCase().includes(searchTerm) ||
+                bookmark.description.toLowerCase().includes(searchTerm) ||
+                bookmark.tags.some(tag => tag.toLowerCase().includes(searchTerm))
+            );
+
+            renderBookmarks(filtered);
+        }
+
+        // Filter by Source
+        function filterBySource(source) {
+            currentFilter = source;
+            
+            // Update filter chips
+            document.querySelectorAll('.filter-chip').forEach(chip => {
+                chip.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            if (source === 'all') {
+                renderBookmarks();
+            } else {
+                const filtered = bookmarks.filter(b => b.source === source);
+                renderBookmarks(filtered);
+            }
+        }
+
+        // Filter by Collection
+        function filterByCollection(collection) {
+            currentCollection = collection;
+            const filtered = bookmarks.filter(b => b.collection === collection);
+            renderBookmarks(filtered);
+            
+            // Update collection items
+            document.querySelectorAll('.collection-item').forEach(item => {
+                item.style.background = '';
+            });
+            event.target.style.background = 'var(--light-gray)';
+        }
+
+        // Toggle Filters
+        function toggleFilters() {
+            const filters = document.getElementById('filtersSection');
+            filters.style.display = filters.style.display === 'none' ? 'flex' : 'none';
+        }
+
+        // Modal Functions
+        function openModal(modalName) {
+            document.getElementById(modalName + 'Modal').classList.add('active');
+        }
+
+        function closeModal(modalName) {
+            document.getElementById(modalName + 'Modal').classList.remove('active');
+        }
+
+        // Add Bookmark
+        function addBookmark(event) {
+            event.preventDefault();
+            
+            const url = document.getElementById('bookmarkUrl').value;
+            const title = document.getElementById('bookmarkTitle').value || url;
+            const description = document.getElementById('bookmarkDescription').value;
+            const tags = document.getElementById('bookmarkTags').value.split(',').map(t => t.trim()).filter(t => t);
+            const collection = document.getElementById('bookmarkCollection').value;
+
+            const newBookmark = {
+                id: bookmarks.length + 1,
+                title: title,
+                url: url,
+                description: description,
+                favicon: '🔖',
+                source: 'manual',
+                platform: 'Manual',
+                tags: tags,
+                collection: collection,
+                created_at: new Date().toISOString().split('T')[0]
+            };
+
+            bookmarks.unshift(newBookmark);
+            renderBookmarks();
+            closeModal('addBookmark');
+            
+            // Reset form
+            document.getElementById('bookmarkUrl').value = '';
+            document.getElementById('bookmarkTitle').value = '';
+            document.getElementById('bookmarkDescription').value = '';
+            document.getElementById('bookmarkTags').value = '';
+            document.getElementById('bookmarkCollection').value = '';
+            
+            showNotification('Bookmark added successfully!', 'success');
+        }
+
+        // Import Browser Bookmarks
+        function importBrowserBookmarks(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                // Simulate parsing (in real app, would parse HTML)
+                const count = Math.floor(Math.random() * 50) + 10;
+                
+                // Add sample imported bookmarks
+                for (let i = 0; i < 5; i++) {
+                    bookmarks.push({
+                        id: bookmarks.length + 1,
+                        title: `Imported Bookmark ${i + 1}`,
+                        url: `https://example${i}.com`,
+                        description: 'Imported from browser bookmarks',
+                        favicon: '🌐',
+                        source: 'chrome',
+                        platform: 'Chrome',
+                        tags: ['imported'],
+                        collection: '',
+                        created_at: new Date().toISOString().split('T')[0]
+                    });
+                }
+                
+                renderBookmarks();
+                closeModal('import');
+                showNotification(`Successfully imported ${count} bookmarks!`, 'success');
+            };
+            reader.readAsText(file);
+        }
+
+        // Import CSV
+        function importCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                const lines = content.split('\n').slice(1); // Skip header
+                
+                lines.forEach((line, index) => {
+                    if (line.trim()) {
+                        const [url, title, tags] = line.split(',').map(s => s.trim());
+                        bookmarks.push({
+                            id: bookmarks.length + 1,
+                            title: title || url,
+                            url: url,
+                            description: 'Imported from CSV',
+                            favicon: '📊',
+                            source: 'csv',
+                            platform: 'CSV Import',
+                            tags: tags ? tags.split(';').map(t => t.trim()) : [],
+                            collection: '',
+                            created_at: new Date().toISOString().split('T')[0]
+                        });
+                    }
+                });
+                
+                renderBookmarks();
+                closeModal('import');
+                showNotification(`Successfully imported ${lines.length} bookmarks from CSV!`, 'success');
+            };
+            reader.readAsText(file);
+        }
+
+        // Create Collection
+        function createCollection(event) {
+            event.preventDefault();
+            const name = document.getElementById('collectionName').value;
+            const icon = document.getElementById('collectionIcon').value || '📁';
+            
+            closeModal('newCollection');
+            showNotification(`Collection "${name}" created successfully!`, 'success');
+            
+            // Reset form
+            document.getElementById('collectionName').value = '';
+            document.getElementById('collectionIcon').value = '';
+        }
+
+        // Connect Integration
+        function connectIntegration(platform) {
+            showNotification(`Connecting to ${platform}...`, 'success');
+            setTimeout(() => {
+                showNotification(`${platform} connected successfully!`, 'success');
+            }, 1500);
+        }
+
+        // Show View
+        function showView(view) {
+            document.getElementById('dashboardView').style.display = view === 'dashboard' ? 'block' : 'none';
+            document.getElementById('integrationsView').style.display = view === 'integrations' ? 'block' : 'none';
+            
+            // Update active nav
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.classList.add('active');
+        }
+
+        // Open Bookmark
+        function openBookmark(url) {
+            window.open(url, '_blank');
+        }
+
+        // Show Notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const messageEl = document.getElementById('notificationMessage');
+            
+            messageEl.textContent = message;
+            notification.className = `notification ${type} show`;
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Close modal on outside click
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
